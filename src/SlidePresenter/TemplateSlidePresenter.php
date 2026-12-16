@@ -6,6 +6,7 @@ namespace ModernTimeline\SlidePresenter;
 
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Parser\Parser;
+use MediaWiki\Parser\ParserOptions;
 use ModernTimeline\ResultFacade\PropertyValueCollection;
 use ModernTimeline\ResultFacade\Subject;
 use SMW\DataItems\DataItem;
@@ -19,15 +20,15 @@ class TemplateSlidePresenter implements SlidePresenter {
 	}
 
 	public function getText( Subject $subject ): string {
-		$parser = $this->getParser();
+		$parser = MediaWikiServices::getInstance()->getParserFactory()->create();
 
-		return $parser->recursiveTagParseFully(
-			( new TemplateSlidePresenter( $this->templateName ) )->getTemplateText( $subject )
+		$parser->startExternalParse(
+			$subject->getWikiPage()->getTitle(),
+			ParserOptions::newFromAnon(),
+			Parser::OT_HTML
 		);
-	}
 
-	private function getParser(): Parser {
-		return MediaWikiServices::getInstance()->getParser();
+		return $parser->recursiveTagParseFully( $this->getTemplateText( $subject ) );
 	}
 
 	public function getTemplateText( Subject $subject ): string {
